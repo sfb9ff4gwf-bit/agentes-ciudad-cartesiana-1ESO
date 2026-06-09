@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Agentes Secretos en la Ciudad Cartesiana · V2</title>
+<style>
+:root{
+  --bg:#040b11;
+  --panel:#0b1f28;
+  --panel2:#12313d;
+  --green:#2dff91;
+  --cyan:#00d9ff;
+  --red:#ff3b5f;
+  --yellow:#ffd166;
+  --purple:#b56cff;
+  --text:#ecfff7;
+  --muted:#b7d8cd;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:Arial, Helvetica, sans-serif;
+  background:#040b11;
+  color:var(--text);
+  -webkit-text-size-adjust:100%;
+}
+body{
+  background:
+    radial-gradient(circle at 15% 10%, rgba(0,217,255,.18), transparent 28%),
+    radial-gradient(circle at 85% 20%, rgba(181,108,255,.12), transparent 28%),
+    radial-gradient(circle at 70% 90%, rgba(45,255,145,.14), transparent 30%),
+    linear-gradient(135deg,#02070b,#061018);
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(45,255,145,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45,255,145,.035) 1px, transparent 1px);
+  background-size:38px 38px;
+}
+.pantalla{
+  display:none;
+  min-height:100vh;
+  padding:14px;
+  position:relative;
+}
+.activa{display:block}
+.centro{
+  min-height:calc(100vh - 28px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.contenedor{
+  width:100%;
+  max-width:1120px;
+  margin:0 auto;
+}
+.grid-inicio{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.tarjeta{
+  background:rgba(11,31,40,.96);
+  border:1px solid rgba(45,255,145,.34);
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 0 28px rgba(45,255,145,.13);
+  backdrop-filter:blur(8px);
+}
+h1{
+  margin:0 0 12px;
+  color:var(--green);
+  font-size:clamp(2rem,8vw,4.2rem);
+  line-height:1;
+  text-transform:uppercase;
+  text-shadow:0 0 18px rgba(45,255,145,.45);
+}
+h2{
+  color:var(--green);
+  margin:0 0 12px;
+}
+h3{color:var(--cyan);margin-bottom:8px}
+p,li{line-height:1.5}
+.etiqueta{
+  display:inline-block;
+  color:var(--cyan);
+  border:1px solid rgba(0,217,255,.45);
+  border-radius:999px;
+  padding:8px 13px;
+  margin-bottom:12px;
+  font-weight:bold;
+  background:rgba(0,217,255,.06);
+}
+.info{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  padding:14px;
+  margin:10px 0;
+}
+button{
+  width:auto;
+  border:0;
+  border-radius:15px;
+  padding:15px 18px;
+  font-size:1.05rem;
+  font-weight:bold;
+  color:#031014;
+  background:linear-gradient(135deg,var(--green),var(--cyan));
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+  box-shadow:0 0 18px rgba(45,255,145,.24);
+}
+button.secundario{
+  background:#19323d;
+  color:var(--text);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:none;
+}
+button.peligro{
+  background:linear-gradient(135deg,var(--red),#ff8a4b);
+  color:#fff;
+}
+button:active{transform:scale(.98)}
+.fila{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px;
+}
+input{
+  width:100%;
+  margin:12px 0;
+  padding:15px;
+  border-radius:14px;
+  border:1px solid rgba(45,255,145,.5);
+  background:#051015;
+  color:var(--text);
+  font-size:1.1rem;
+}
+.radar{
+  min-height:300px;
+  border-radius:22px;
+  background:
+    radial-gradient(circle at center, transparent 0 24%, rgba(45,255,145,.13) 25% 26%, transparent 27% 48%, rgba(0,217,255,.1) 49% 50%, transparent 51% 68%, rgba(45,255,145,.08) 69% 70%, transparent 71%),
+    linear-gradient(180deg,#051019,#081e26);
+  border:1px solid rgba(0,217,255,.28);
+  position:relative;
+  overflow:hidden;
+}
+.radar::before{
+  content:"";
+  position:absolute;
+  width:50%;
+  height:50%;
+  left:50%;
+  top:50%;
+  background:linear-gradient(45deg, rgba(45,255,145,.45), transparent 65%);
+  transform-origin:left top;
+  animation:giro 4s linear infinite;
+}
+@keyframes giro{to{transform:rotate(360deg)}}
+.ciudad{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:38%;
+  background:repeating-linear-gradient(90deg,#123743 0 45px,#0a242d 45px 75px);
+  clip-path:polygon(0 100%,0 45%,8% 45%,8% 20%,16% 20%,16% 60%,25% 60%,25% 32%,37% 32%,37% 55%,48% 55%,48% 16%,60% 16%,60% 45%,72% 45%,72% 28%,84% 28%,84% 58%,100% 58%,100% 100%);
+}
+.punto-radar{
+  position:absolute;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 16px var(--red);
+}
+.p1{left:23%;top:32%}
+.p2{left:68%;top:24%}
+.p3{left:52%;top:55%}
+.avatar{
+  position:absolute;
+  right:18px;
+  top:18px;
+  width:74px;
+  height:74px;
+  border-radius:50%;
+  border:2px solid var(--green);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:40px;
+  background:rgba(45,255,145,.08);
+  box-shadow:0 0 22px rgba(45,255,145,.24);
+}
+.barra-logros{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-top:12px;
+}
+.logro{
+  border-radius:14px;
+  padding:10px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--muted);
+  text-align:center;
+  font-size:.88rem;
+}
+.logro.activo{
+  color:var(--green);
+  border-color:rgba(45,255,145,.55);
+  background:rgba(45,255,145,.08);
+}
+.estadisticas{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+  margin-bottom:14px;
+}
+.dato{
+  background:rgba(11,31,40,.96);
+  border:1px solid rgba(45,255,145,.25);
+  border-radius:15px;
+  padding:10px;
+  text-align:center;
+}
+.dato span{
+  display:block;
+  color:var(--muted);
+  font-size:.8rem;
+}
+.dato strong{color:var(--green)}
+.grid-juego{
+  display:grid;
+  grid-template-columns:minmax(280px,690px) minmax(280px,1fr);
+  gap:16px;
+  align-items:start;
+}
+.canvas-box{
+  background:rgba(11,31,40,.96);
+  border:1px solid rgba(45,255,145,.35);
+  border-radius:22px;
+  padding:10px;
+}
+canvas{
+  width:100%;
+  height:auto;
+  display:block;
+  background:#07151c;
+  border-radius:16px;
+  touch-action:none;
+}
+.mensaje{
+  min-height:58px;
+  margin-top:14px;
+  padding:14px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);
+  line-height:1.45;
+}
+.bien{border-color:var(--green);background:rgba(45,255,145,.09)}
+.mal{border-color:var(--red);background:rgba(255,59,95,.09)}
+.aviso{border-color:var(--yellow);background:rgba(255,209,102,.09)}
+.oculto{display:none!important}
+.animar{
+  animation:pop .35s ease;
+}
+@keyframes pop{
+  0%{transform:scale(.98);filter:brightness(.9)}
+  55%{transform:scale(1.025);filter:brightness(1.15)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+.rango{
+  font-size:clamp(2rem,8vw,4rem);
+  color:var(--green);
+  font-weight:bold;
+  margin:12px 0;
+}
+.certificado{
+  margin-top:18px;
+  border:2px dashed rgba(45,255,145,.55);
+  border-radius:22px;
+  padding:22px;
+  background:rgba(45,255,145,.06);
+  text-align:center;
+}
+.medalla{
+  font-size:52px;
+}
+@media print{
+  body{background:#fff;color:#000}
+  .pantalla:not(#final){display:none!important}
+  #final{display:block!important;background:#fff;color:#000}
+  .tarjeta,.certificado{box-shadow:none;border:2px solid #000;background:#fff;color:#000}
+  button,.etiqueta{display:none}
+}
+@media(max-width:900px){
+  .pantalla{padding:10px}
+  .centro{min-height:calc(100vh - 20px)}
+  .grid-inicio,.grid-juego{grid-template-columns:1fr}
+  .estadisticas{grid-template-columns:repeat(2,1fr)}
+  .tarjeta{padding:18px}
+  button{width:100%}
+  .fila{flex-direction:column}
+  .radar{min-height:220px}
+  .avatar{position:static;margin-bottom:12px}
+  .barra-logros{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<section id="inicio" class="pantalla activa">
+  <div class="centro">
+    <div class="contenedor grid-inicio">
+      <div class="tarjeta">
+        <div class="avatar">🕵️</div>
+        <div class="etiqueta">Operación Cartesiana · Matemáticas 1.º ESO</div>
+        <h1>Ciudad Cartesiana</h1>
+        <p><strong>Alerta máxima.</strong> Una red de sospechosos ha ocultado pistas en diferentes coordenadas de la ciudad.</p>
+        <p>Solo un agente con dominio del plano cartesiano podrá descifrar el mapa, localizar objetivos y llegar a tiempo a los puntos de encuentro.</p>
+        <div class="info">
+          <strong>Clave de agente:</strong> una coordenada se escribe como <strong>(x, y)</strong>. Primero se mueve la <strong>x</strong> en horizontal y después la <strong>y</strong> en vertical.
+        </div>
+        <label for="nombreAgente"><strong>Nombre del agente:</strong></label>
+        <input id="nombreAgente" type="text" placeholder="Escribe tu nombre">
+        <div class="fila">
+          <button type="button" onclick="iniciarJuego()">🚨 Iniciar misión</button>
+          <button type="button" class="secundario" id="botonSonidoInicio" onclick="activarDesactivarSonido()">🔊 Sonido activado</button>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>🗺️ Central de operaciones</h2>
+        <p>Completa 8 misiones en el mapa:</p>
+        <ul>
+          <li><strong>Localiza al sospechoso:</strong> escribe las coordenadas del punto rojo.</li>
+          <li><strong>Ve al punto de encuentro:</strong> pulsa el punto indicado en el plano.</li>
+          <li>Tendrás <strong>3 vidas</strong>. Si fallas dos veces en una misión pierdes una vida.</li>
+          <li>Desbloquea logros y consigue tu certificado final.</li>
+        </ul>
+        <div class="radar">
+          <div class="punto-radar p1"></div>
+          <div class="punto-radar p2"></div>
+          <div class="punto-radar p3"></div>
+          <div class="ciudad"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="juego" class="pantalla">
+  <div class="contenedor">
+    <div class="estadisticas">
+      <div class="dato"><span>Misión</span><strong id="numMision">1 de 8</strong></div>
+      <div class="dato"><span>Tipo</span><strong id="tipoMision">---</strong></div>
+      <div class="dato"><span>Puntos</span><strong id="puntos">0</strong></div>
+      <div class="dato"><span>Intentos</span><strong id="intentos">0 de 2</strong></div>
+      <div class="dato"><span>Vidas</span><strong id="vidasTexto">❤️❤️❤️</strong></div>
+    </div>
+
+    <div class="grid-juego">
+      <div class="canvas-box">
+        <canvas id="plano" width="720" height="720"></canvas>
+      </div>
+
+      <div class="tarjeta" id="panelMision">
+        <h2 id="tituloMision">Misión</h2>
+        <p id="textoMision"></p>
+
+        <div id="zonaRespuesta">
+          <input id="respuesta" type="text" placeholder="Ejemplo: (3, -2)">
+          <button type="button" onclick="comprobarRespuesta()">🎯 Comprobar</button>
+        </div>
+
+        <div class="fila">
+          <button type="button" class="secundario" onclick="mostrarAyuda()">🧭 Ayuda</button>
+          <button type="button" class="secundario" id="botonSonidoJuego" onclick="activarDesactivarSonido()">🔊 Sonido</button>
+          <button type="button" id="botonSiguiente" class="oculto" onclick="siguienteMision()">Siguiente misión ➜</button>
+        </div>
+
+        <div id="mensaje" class="mensaje">Preparando la misión...</div>
+
+        <h3>🏅 Logros</h3>
+        <div class="barra-logros">
+          <div id="logro1" class="logro">🎯 Primer acierto</div>
+          <div id="logro2" class="logro">🧭 Sin perderse</div>
+          <div id="logro3" class="logro">⚡ Rapidez</div>
+          <div id="logro4" class="logro">👑 Élite</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="final" class="pantalla">
+  <div class="centro">
+    <div class="contenedor">
+      <div class="tarjeta">
+        <div class="etiqueta">✅ Operación completada</div>
+        <h1>Misión finalizada</h1>
+        <p>Has completado las 8 misiones de la Ciudad Cartesiana.</p>
+        <div class="medalla" id="medallaFinal">🏅</div>
+        <div id="rango" class="rango">Agente</div>
+        <p id="mensajeFinal"></p>
+        <p><strong>Puntuación final:</strong> <span id="puntuacionFinal">0</span> / 80</p>
+        <p><strong>Vidas restantes:</strong> <span id="vidasFinales">0</span></p>
+
+        <div class="certificado">
+          <h2>Certificado de misión</h2>
+          <p>Se certifica que</p>
+          <h2 id="nombreCertificado">Agente secreto</h2>
+          <p>ha completado la Operación Cartesiana practicando ejes, cuadrantes, lectura y representación de coordenadas.</p>
+          <p><strong>Rango conseguido:</strong> <span id="rangoCertificado">Agente</span></p>
+        </div>
+
+        <div class="fila">
+          <button type="button" onclick="iniciarJuego()">🔄 Reiniciar juego</button>
+          <button type="button" class="secundario" onclick="window.print()">🖨️ Imprimir certificado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+var TOTAL = 8;
+var MIN = -8;
+var MAX = 8;
+var MARGEN = 58;
+
+var misiones = [];
+var actual = 0;
+var puntuacion = 0;
+var fallos = 0;
+var vidas = 3;
+var bloqueado = false;
+var aciertosPrimerIntento = 0;
+var aciertosTotales = 0;
+var nombreAgente = "Agente secreto";
+
+var sonidoActivo = true;
+var contextoAudio = null;
+
+var canvas = null;
+var ctx = null;
+var paso = 0;
+
+function el(id){ return document.getElementById(id); }
+
+function cambiarPantalla(id){
+  el("inicio").className = "pantalla";
+  el("juego").className = "pantalla";
+  el("final").className = "pantalla";
+  el(id).className = "pantalla activa";
+  window.scrollTo(0,0);
+}
+
+function prepararCanvas(){
+  canvas = el("plano");
+  ctx = canvas.getContext("2d");
+  paso = (canvas.width - MARGEN * 2) / (MAX - MIN);
+}
+
+function iniciarAudio(){
+  try{
+    var ClaseAudio = window.AudioContext || window.webkitAudioContext;
+    if(ClaseAudio && !contextoAudio){ contextoAudio = new ClaseAudio(); }
+    if(contextoAudio && contextoAudio.state === "suspended"){ contextoAudio.resume(); }
+  }catch(error){ sonidoActivo = false; }
+}
+
+function sonido(tipo){
+  if(!sonidoActivo){ return; }
+  try{
+    iniciarAudio();
+    if(!contextoAudio){ return; }
+
+    var oscilador = contextoAudio.createOscillator();
+    var ganancia = contextoAudio.createGain();
+    var frecuencia = 660;
+    var duracion = 0.12;
+
+    if(tipo === "inicio"){ frecuencia = 420; duracion = 0.10; oscilador.type = "sine"; }
+    else if(tipo === "acierto"){ frecuencia = 780; duracion = 0.13; oscilador.type = "triangle"; }
+    else if(tipo === "fallo"){ frecuencia = 170; duracion = 0.18; oscilador.type = "sawtooth"; }
+    else if(tipo === "logro"){ frecuencia = 980; duracion = 0.16; oscilador.type = "sine"; }
+    else if(tipo === "final"){ frecuencia = 880; duracion = 0.22; oscilador.type = "sine"; }
+
+    oscilador.frequency.value = frecuencia;
+    ganancia.gain.setValueAtTime(0.001, contextoAudio.currentTime);
+    ganancia.gain.exponentialRampToValueAtTime(0.18, contextoAudio.currentTime + 0.02);
+    ganancia.gain.exponentialRampToValueAtTime(0.001, contextoAudio.currentTime + duracion);
+
+    oscilador.connect(ganancia);
+    ganancia.connect(contextoAudio.destination);
+    oscilador.start();
+    oscilador.stop(contextoAudio.currentTime + duracion + 0.03);
+  }catch(error){}
+}
+
+function actualizarBotonesSonido(){
+  var texto = sonidoActivo ? "🔊 Sonido activado" : "🔇 Sonido desactivado";
+  if(el("botonSonidoInicio")){ el("botonSonidoInicio").textContent = texto; }
+  if(el("botonSonidoJuego")){ el("botonSonidoJuego").textContent = sonidoActivo ? "🔊 Sonido" : "🔇 Silencio"; }
+}
+
+function activarDesactivarSonido(){
+  sonidoActivo = !sonidoActivo;
+  actualizarBotonesSonido();
+  if(sonidoActivo){ sonido("inicio"); }
+}
+
+function numeroAleatorio(min,max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function crearPunto(usados){
+  var x,y,clave;
+  do{
+    x = numeroAleatorio(MIN,MAX);
+    y = numeroAleatorio(MIN,MAX);
+    clave = x + "," + y;
+  }while((x === 0 && y === 0) || usados[clave]);
+  usados[clave] = true;
+  return {x:x,y:y};
+}
+
+function crearMisiones(){
+  var usados = {};
+  var lista = [];
+  var i,j,temp;
+
+  for(i=0;i<TOTAL;i++){
+    lista.push({ tipo:i % 2 === 0 ? "A" : "B", punto:crearPunto(usados) });
+  }
+
+  for(i=lista.length-1;i>0;i--){
+    j = Math.floor(Math.random() * (i + 1));
+    temp = lista[i]; lista[i] = lista[j]; lista[j] = temp;
+  }
+
+  return lista;
+}
+
+function iniciarJuego(){
+  try{
+    iniciarAudio();
+    if(!canvas){ prepararCanvas(); }
+
+    nombreAgente = el("nombreAgente").value.trim() || "Agente secreto";
+    misiones = crearMisiones();
+    actual = 0;
+    puntuacion = 0;
+    fallos = 0;
+    vidas = 3;
+    bloqueado = false;
+    aciertosPrimerIntento = 0;
+    aciertosTotales = 0;
+
+    resetearLogros();
+    cambiarPantalla("juego");
+    cargarMision();
+    sonido("inicio");
+  }catch(error){
+    alert("Se ha producido un error al iniciar el juego: " + error.message);
+  }
+}
+
+function pixel(x,y){
+  return { x:MARGEN + (x - MIN) * paso, y:MARGEN + (MAX - y) * paso };
+}
+
+function coordenada(px,py){
+  return { x:Math.round((px - MARGEN) / paso + MIN), y:Math.round(MAX - (py - MARGEN) / paso) };
+}
+
+function flecha(x1,y1,x2,y2){
+  ctx.strokeStyle = "#2dff91";
+  ctx.fillStyle = "#2dff91";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+
+  var angulo = Math.atan2(y2-y1,x2-x1);
+  var largo = 12;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2 - largo * Math.cos(angulo - Math.PI / 6), y2 - largo * Math.sin(angulo - Math.PI / 6));
+  ctx.lineTo(x2 - largo * Math.cos(angulo + Math.PI / 6), y2 - largo * Math.sin(angulo + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function punto(x,y,color,texto){
+  var p = pixel(x,y);
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,12,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if(texto){
+    ctx.shadowBlur = 0;
+    ctx.font = "22px Arial";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "white";
+    ctx.fillText(texto,p.x,p.y-18);
+  }
+  ctx.restore();
+}
+
+function dibujarPlano(mostrarSolucion){
+  if(!ctx){ return; }
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#07151c";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.strokeStyle = "rgba(45,255,145,.18)";
+  ctx.lineWidth = 1;
+
+  var n, px, py;
+  for(n=MIN;n<=MAX;n++){
+    px = pixel(n,0).x;
+    py = pixel(0,n).y;
+
+    ctx.beginPath();
+    ctx.moveTo(px,MARGEN);
+    ctx.lineTo(px,canvas.height-MARGEN);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(MARGEN,py);
+    ctx.lineTo(canvas.width-MARGEN,py);
+    ctx.stroke();
+  }
+
+  var origen = pixel(0,0);
+  flecha(MARGEN-24,origen.y,canvas.width-MARGEN+24,origen.y);
+  flecha(origen.x,canvas.height-MARGEN+24,origen.x,MARGEN-24);
+
+  ctx.font = "bold 16px Arial";
+  ctx.fillStyle = "#2dff91";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("Eje X", canvas.width-MARGEN-15, origen.y-14);
+  ctx.fillText("Eje Y", origen.x+12, MARGEN-20);
+
+  ctx.font = "13px Arial";
+  ctx.fillStyle = "#ecfff7";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  for(n=MIN;n<=MAX;n++){
+    if(n !== 0){
+      ctx.fillText(String(n), pixel(n,0).x, origen.y+21);
+      ctx.fillText(String(n), origen.x-22, pixel(0,n).y);
+    }
+  }
+
+  ctx.fillStyle = "#ffd166";
+  ctx.beginPath();
+  ctx.arc(origen.x,origen.y,6,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.font = "bold 13px Arial";
+  ctx.fillText("(0,0)", origen.x+28, origen.y+18);
+
+  ctx.font = "bold 28px Arial";
+  ctx.fillStyle = "rgba(0,217,255,.28)";
+  ctx.fillText("I", pixel(6,6).x, pixel(6,6).y);
+  ctx.fillText("II", pixel(-6,6).x, pixel(-6,6).y);
+  ctx.fillText("III", pixel(-6,-6).x, pixel(-6,-6).y);
+  ctx.fillText("IV", pixel(6,-6).x, pixel(6,-6).y);
+
+  if(!misiones[actual]){ return; }
+
+  var m = misiones[actual];
+  if(m.tipo === "A"){ punto(m.punto.x,m.punto.y,"#ff3b5f","🕵️"); }
+  if(mostrarSolucion){ punto(m.punto.x,m.punto.y,"#ff3b5f","🎯"); }
+}
+
+function textoCuadrante(p){
+  if(p.x === 0 && p.y === 0){ return "está en el origen."; }
+  if(p.x === 0){ return p.y > 0 ? "está sobre el eje Y, arriba." : "está sobre el eje Y, abajo."; }
+  if(p.y === 0){ return p.x > 0 ? "está sobre el eje X, a la derecha." : "está sobre el eje X, a la izquierda."; }
+  if(p.x > 0 && p.y > 0){ return "está en el cuadrante I."; }
+  if(p.x < 0 && p.y > 0){ return "está en el cuadrante II."; }
+  if(p.x < 0 && p.y < 0){ return "está en el cuadrante III."; }
+  return "está en el cuadrante IV.";
+}
+
+function escribirMensaje(texto,tipo){
+  el("mensaje").className = "mensaje" + (tipo ? " " + tipo : "");
+  el("mensaje").innerHTML = texto;
+}
+
+function actualizarMarcadores(){
+  var m = misiones[actual];
+  el("numMision").textContent = (actual + 1) + " de " + TOTAL;
+  el("tipoMision").textContent = m.tipo === "A" ? "Localiza" : "Encuentro";
+  el("puntos").textContent = String(puntuacion);
+  el("intentos").textContent = fallos + " de 2";
+  el("vidasTexto").textContent = "❤️".repeat(vidas) + "🖤".repeat(3 - vidas);
+}
+
+function cargarMision(){
+  var m = misiones[actual];
+
+  fallos = 0;
+  bloqueado = false;
+  el("botonSiguiente").className = "oculto";
+  el("respuesta").value = "";
+
+  if(m.tipo === "A"){
+    el("tituloMision").innerHTML = "🕵️ Localiza al sospechoso";
+    el("textoMision").innerHTML = "Observa el punto rojo del mapa y escribe sus coordenadas en formato <strong>(x, y)</strong>.";
+    el("zonaRespuesta").className = "";
+    escribirMensaje("Central informa: primero mira la X y después la Y.","");
+  }else{
+    el("tituloMision").innerHTML = "🎯 Ve al punto de encuentro";
+    el("textoMision").innerHTML = "Pulsa el punto <strong>(" + m.punto.x + ", " + m.punto.y + ")</strong> del plano.";
+    el("zonaRespuesta").className = "oculto";
+    escribirMensaje("Busca la intersección exacta de la cuadrícula.","");
+  }
+
+  actualizarMarcadores();
+  dibujarPlano(false);
+}
+
+function leerRespuesta(valor){
+  var limpio = valor.trim().replace(/[()]/g,"");
+  var partes = limpio.split(",");
+  if(partes.length !== 2){ return null; }
+
+  var x = Number(partes[0].trim());
+  var y = Number(partes[1].trim());
+
+  if(!Number.isInteger(x) || !Number.isInteger(y)){ return null; }
+  return {x:x,y:y};
+}
+
+function acierto(){
+  var ganados = fallos === 0 ? 10 : 5;
+  puntuacion += ganados;
+  aciertosTotales++;
+
+  if(fallos === 0){ aciertosPrimerIntento++; }
+
+  bloqueado = true;
+  el("botonSiguiente").className = "";
+  el("zonaRespuesta").className = "oculto";
+
+  actualizarMarcadores();
+  dibujarPlano(true);
+  revisarLogros();
+
+  escribirMensaje("✅ ¡Misión superada! Has conseguido <strong>" + ganados + " puntos</strong>.","bien");
+  sonido("acierto");
+  animarPanel();
+}
+
+function fallo(){
+  fallos++;
+  actualizarMarcadores();
+  sonido("fallo");
+
+  var p = misiones[actual].punto;
+
+  if(fallos === 1){
+    escribirMensaje("❌ Todavía no. Pista: el punto <strong>" + textoCuadrante(p) + "</strong> Puedes intentarlo una vez más.","aviso");
+  }else{
+    vidas--;
+    bloqueado = true;
+    el("botonSiguiente").className = "";
+    el("zonaRespuesta").className = "oculto";
+    dibujarPlano(true);
+    actualizarMarcadores();
+    escribirMensaje("🚨 La solución era <strong>(" + p.x + ", " + p.y + ")</strong>. Pierdes una vida, pero la misión continúa.","mal");
+
+    if(vidas <= 0){
+      escribirMensaje("🚨 Has perdido todas las vidas, pero puedes terminar el entrenamiento para aprender.","mal");
+    }
+  }
+  animarPanel();
+}
+
+function comprobarRespuesta(){
+  if(bloqueado){ return; }
+
+  var m = misiones[actual];
+  if(!m || m.tipo !== "A"){ return; }
+
+  var r = leerRespuesta(el("respuesta").value);
+
+  if(!r){
+    escribirMensaje("⚠️ Escribe dos números separados por coma. Por ejemplo: <strong>(3, -2)</strong>.","aviso");
+    return;
+  }
+
+  if(r.x === m.punto.x && r.y === m.punto.y){ acierto(); }
+  else{ fallo(); }
+}
+
+function posicionEvento(evento){
+  var rect = canvas.getBoundingClientRect();
+  var xCliente, yCliente;
+
+  if(evento.touches && evento.touches.length > 0){
+    xCliente = evento.touches[0].clientX;
+    yCliente = evento.touches[0].clientY;
+  }else if(evento.changedTouches && evento.changedTouches.length > 0){
+    xCliente = evento.changedTouches[0].clientX;
+    yCliente = evento.changedTouches[0].clientY;
+  }else{
+    xCliente = evento.clientX;
+    yCliente = evento.clientY;
+  }
+
+  return {
+    x:(xCliente - rect.left) * (canvas.width / rect.width),
+    y:(yCliente - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+function pulsarPlano(evento){
+  var m = misiones[actual];
+  if(!m || m.tipo !== "B" || bloqueado){ return; }
+
+  if(evento.preventDefault){ evento.preventDefault(); }
+
+  var pos = posicionEvento(evento);
+  var c = coordenada(pos.x,pos.y);
+
+  if(c.x < MIN || c.x > MAX || c.y < MIN || c.y > MAX){
+    escribirMensaje("⚠️ Pulsa dentro de la cuadrícula del plano.","aviso");
+    return;
+  }
+
+  if(c.x === m.punto.x && c.y === m.punto.y){
+    acierto();
+  }else{
+    dibujarPlano(false);
+    punto(c.x,c.y,"#ffd166","");
+    fallo();
+  }
+}
+
+function siguienteMision(){
+  actual++;
+  if(actual >= TOTAL){ terminarJuego(); }
+  else{ cargarMision(); }
+}
+
+function terminarJuego(){
+  cambiarPantalla("final");
+  el("puntuacionFinal").textContent = String(puntuacion);
+  el("vidasFinales").textContent = String(vidas);
+
+  var rango = "";
+  var mensaje = "";
+  var medalla = "🏅";
+
+  if(puntuacion <= 35){
+    rango = "Agente Novato";
+    mensaje = "Has iniciado tu entrenamiento cartesiano. Sigue practicando y pronto dominarás el mapa.";
+    medalla = "🥉";
+  }else if(puntuacion <= 60){
+    rango = "Agente Especial";
+    mensaje = "Muy buen trabajo. Lees coordenadas y reconoces cuadrantes con bastante seguridad.";
+    medalla = "🥈";
+  }else{
+    rango = "Agente de Élite";
+    mensaje = "Excelente. Dominas el mapa cartesiano como una auténtica agente secreta.";
+    medalla = "🥇";
+  }
+
+  el("rango").textContent = rango;
+  el("mensajeFinal").textContent = mensaje;
+  el("medallaFinal").textContent = medalla;
+  el("nombreCertificado").textContent = nombreAgente;
+  el("rangoCertificado").textContent = rango;
+
+  sonido("final");
+}
+
+function mostrarAyuda(){
+  var m = misiones[actual];
+  if(!m){ return; }
+
+  escribirMensaje("🧭 Ayuda: primero localiza la X en horizontal y después la Y en vertical. El punto de esta misión " + textoCuadrante(m.punto),"aviso");
+}
+
+function resetearLogros(){
+  var ids = ["logro1","logro2","logro3","logro4"];
+  for(var i=0;i<ids.length;i++){
+    el(ids[i]).className = "logro";
+  }
+}
+
+function activarLogro(id,texto){
+  if(el(id).className.indexOf("activo") === -1){
+    el(id).className = "logro activo";
+    escribirMensaje("🏅 Logro desbloqueado: <strong>" + texto + "</strong>","bien");
+    sonido("logro");
+  }
+}
+
+function revisarLogros(){
+  if(aciertosTotales >= 1){ activarLogro("logro1","Primer acierto"); }
+  if(vidas === 3 && actual >= 3){ activarLogro("logro2","Sin perderse"); }
+  if(aciertosPrimerIntento >= 3){ activarLogro("logro3","Rapidez"); }
+  if(puntuacion >= 65){ activarLogro("logro4","Élite"); }
+}
+
+function animarPanel(){
+  var panel = el("panelMision");
+  panel.className = "tarjeta animar";
+  setTimeout(function(){ panel.className = "tarjeta"; }, 360);
+}
+
+window.onload = function(){
+  try{
+    prepararCanvas();
+    dibujarPlano(false);
+    actualizarBotonesSonido();
+
+    canvas.addEventListener("click", pulsarPlano, false);
+    canvas.addEventListener("touchstart", pulsarPlano, false);
+
+    el("respuesta").addEventListener("keydown", function(evento){
+      if(evento.key === "Enter"){ comprobarRespuesta(); }
+    }, false);
+  }catch(error){
+    alert("Error al cargar el juego: " + error.message);
+  }
+};
+</script>
+</body>
+</html>
